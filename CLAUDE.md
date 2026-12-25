@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A LangGraph "blog writing agent" that turns a topic into a Markdown blog post. All code lives in Jupyter notebooks. There is no package, test suite, linter or git repo. The three notebooks are successive versions of the same pipeline, and each one is self-contained:
+A LangGraph "blog writing agent" that turns a topic into a Markdown blog post. All code lives in Jupyter notebooks. There is no package, test suite or linter. The git repo's `main` branch tracks `origin` (GitHub). The three notebooks are successive versions of the same pipeline, and each one is self-contained:
 
 - `bwa_basic.ipynb`: orchestrator → parallel workers → reducer.
 - `bwa_improved_prompt.ipynb`: the same graph with stricter prompts and a richer `Task`/`Plan` schema.
@@ -35,10 +35,6 @@ Mode semantics (open_book means news_roundup and requires citations) are enforce
 
 ## LLM gotchas
 
-- The LLM is `ChatNVIDIA(model="nvidia/nemotron-3.5-lightning-30b-a3b", max_tokens=8192)`. Nemotron is a reasoning model. With thinking on, it can spend the whole `max_tokens` budget on hidden reasoning and return empty content, which shows up as missing sections in the output .md. `bwa_improved_prompt.ipynb` fixes this in the worker with `llm.with_thinking_mode(enabled=False)`. `bwa_research.ipynb` does **not** have that fix yet, so port it if sections come back empty.
+- The LLM is `ChatNVIDIA(model="nvidia/nemotron-3.5-lightning-30b-a3b", max_tokens=8192)`. Nemotron is a reasoning model. With thinking on, it can spend the whole `max_tokens` budget on hidden reasoning and return empty content, which shows up as missing sections in the output .md. The workers in `bwa_improved_prompt.ipynb` and `bwa_research.ipynb` call `llm.with_thinking_mode(enabled=False)` and raise `ValueError` on empty content rather than dropping the section silently. Keep both of those in any new worker.
 - Before you recommend a replacement NVIDIA model, check that it is currently available, either by listing models or sending a test call. Models get retired.
 - `requirements.txt` includes checkpointers (sqlite/postgres) and HuggingFace embeddings that the notebooks do not use yet.
-
-## Known issue
-
-- `bwa_research.ipynb`, cell 1: `Task.title` is typed `strn` (a typo for `str`), so the class still defines but raises `PydanticUserError: Task is not fully defined` the first time it is used, which happens in the orchestrator and worker nodes.
