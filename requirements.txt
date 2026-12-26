@@ -10,3 +10,4 @@ langchain-huggingface
 sentence-transformers
 langchain-community
 tavily-python
+google-genai
