@@ -1,7 +1,6 @@
 """Blog writing agent: router -> (research) -> orchestrator -> workers -> reducer with images.
 
-Same pipeline as bwa_research_and_image_generation.ipynb, plus an as-of date in the prompts
-and a JSON schema in every structured prompt (see structured_call). bwa_frontend.py imports `app` from here.
+Same pipeline as bwa_research_and_image_generation.ipynb, plus an as-of date in the prompts. bwa_frontend.py imports `app` from here.
 """
 from __future__ import annotations
 
