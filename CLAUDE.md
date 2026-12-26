@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A LangGraph "blog writing agent" that turns a topic into a Markdown blog post, with optional web research and generated images. All code lives in one Jupyter notebook, `bwa_research_and_image_generation.ipynb`. There is no package, test suite or linter. The git repo's `main` branch tracks `origin` (GitHub). Earlier versions of the notebook (`bwa_basic`, `bwa_improved_prompt`, `bwa_research`) were removed and are available in the git history.
+A LangGraph "blog writing agent" that turns a topic into a Markdown blog post, with optional web research and generated images. The pipeline exists twice: in the Jupyter notebook `bwa_research_and_image_generation.ipynb`, and as `bwa_backend.py`, which the Streamlit app `bwa_frontend.py` imports. When you change one, change the other. The backend has two additions: it passes an as-of date to the prompts, and `structured_call()` also writes the JSON schema into the prompt. Keep the schema there: with `response_format` alone, Nemotron often outputs endless blank space until `max_tokens` runs out. There is no package, test suite or linter. The git repo's `main` branch tracks `origin` (GitHub). Earlier versions of the notebook (`bwa_basic`, `bwa_improved_prompt`, `bwa_research`) were removed and are available in the git history.
 
 Generated posts are written to the working directory as `<blog_title>.md`, and images to `images/`. Characters that Windows forbids in file names are replaced with `-`; keep that, because a `:` in a file name leaves an empty-looking file.
 
@@ -12,7 +12,8 @@ Generated posts are written to the working directory as `<blog_title>.md`, and i
 
 - The virtualenv is `bwa_env/` (Python 3.15, Windows), and its Jupyter kernel is `python3`. Run Python as `bwa_env/Scripts/python.exe`. Install dependencies with `bwa_env/Scripts/python.exe -m pip install -r requirements.txt`.
 - `.env` provides `NVIDIA_API_KEY`, `TAVILY_API_KEY` and `GOOGLE_API_KEY`. Never print its values. The notebook reads them with `os.getenv` and does not load `.env` itself, so outside VS Code they must already be in the environment.
-- To run headless: `bwa_env/Scripts/jupyter.exe nbconvert --to notebook --execute --inplace bwa_research_and_image_generation.ipynb`. The last non-empty code cell calls `run("<topic>")`, so change the topic there. Each run makes real NVIDIA, Tavily and Gemini API calls.
+- To run the app: `bwa_env/Scripts/python.exe -m streamlit run bwa_frontend.py`, from the project folder, because posts and `images/` are read from and written to the working directory. The backend loads `.env` itself. The frontend must run the graph once only (`stream`, without a second `invoke`).
+- To run the notebook headless: `bwa_env/Scripts/jupyter.exe nbconvert --to notebook --execute --inplace bwa_research_and_image_generation.ipynb`. The last non-empty code cell calls `run("<topic>")`, so change the topic there. Each run makes real NVIDIA, Tavily and Gemini API calls.
 - To read notebook code without Jupyter, load the `.ipynb` JSON and join each cell's `source`. Edit notebooks with NotebookEdit, not with shell string manipulation.
 - The project sits under OneDrive. If you use `uv`, set `UV_LINK_MODE=copy` to avoid hardlink errors.
 

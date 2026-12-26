@@ -11,3 +11,5 @@ sentence-transformers
 langchain-community
 tavily-python
 google-genai
+streamlit
+pandas
